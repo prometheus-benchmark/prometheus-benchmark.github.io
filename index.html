@@ -1,378 +1,67 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lua Obfuscator Benchmark</title>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Courier+Prime&display=swap" rel="stylesheet">
-
     <style>
-        :root {
-            --bg-color: #0d0d0d;
-            --paper: #161616;
-            --text-color: #ffffff;
-            --text-muted: #dbdbdb;
-            --border-color: #525252;
-            --border-light: #2b2822;
-            --accent: #e3dfcc;
-            --link-color: #6f98de;
-            --link-visited: #a291ff;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Merriweather', Georgia, 'Times New Roman', serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            margin: 0;
-            padding: 0;
-            line-height: 1.6;
-            font-weight: 400;
-        }
-
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 40px 20px 70px;
-        }
-
-        header {
-            text-align: center;
-            margin-bottom: 40px;
-            border-bottom: 3px double var(--border-color);
-            padding-bottom: 25px;
-        }
-
-        h1 {
-            font-size: 2.7em;
-            font-weight: 400;
-            margin: 0 0 8px;
-            color: var(--accent);
-            letter-spacing: 1px;
-        }
-
-        .subtitle {
-            color: var(--text-muted);
-            font-size: 0.95em;
-        }
-
-        h2, h3 {
-            font-family: 'Merriweather', Georgia, serif;
-            font-weight: 700;
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 6px;
-            color: var(--text-color);
-        }
-
-        /* Table Styles */
-        table.ranking-table {
-            width: 100%;
-            border-collapse: collapse;
-            background-color: var(--paper);
-            border: 1px solid var(--border-color);
-        }
-
-        table.ranking-table caption {
-            caption-side: top;
-            text-align: left;
-            font-size: 0.8em;
-            color: var(--text-muted);
-            padding-bottom: 6px;
-            font-family: 'Courier Prime', monospace;
-        }
-
-        table.ranking-table th {
-            text-align: left;
-            padding: 10px 14px;
-            border-bottom: 2px solid var(--border-color);
-            border-top: 2px solid var(--border-color);
-            font-size: 0.85em;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            background-color: #1e1c17;
-            color: var(--text-muted);
-        }
-
-        table.ranking-table td {
-            padding: 12px 14px;
-            border-bottom: 1px solid var(--border-light);
-            vertical-align: middle;
-        }
-
-        table.ranking-table tbody tr.ranking-row:hover {
-            background-color: #1c1a15;
-        }
-
-        .rank {
-            font-weight: 300;
-            font-family: 'Courier Prime', monospace;
-            width: 30px;
-            color: var(--text-muted);
-        }
-
-        .obf-info {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .obf-logo {
-            width: 45px;
-            height: 45px;
-            object-fit: cover;
-            background-color: #222;
-            /*border: 1px solid var(--border-color);*/
-        }
-
-        .obf-logo-fallback {
-            width: 45px;
-            height: 45px;
-            /*border: 1px solid var(--border-color);*/
-            background-color: #201e18;
-            color: var(--accent);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: 'Courier Prime', monospace;
-            font-weight: 100;
-            font-size: 2em;
-            flex-shrink: 0;
-        }
-
-        .obf-name {
-            font-weight: 700;
-            color: var(--link-color);
-            text-decoration: underline;
-            font-size: 1.3em;
-        }
-        .obf-name:visited {
-            color: var(--link-visited);
-        }
-        .obf-name:hover {
-            color: var(--accent);
-        }
-
-        .time-value {
-            font-family: 'Courier Prime', monospace;
-            font-size: 1.3em;
-            font-weight: 100;
-            color: var(--text-color);
-        }
-
-        .perf-bar-container {
-            width: 100%;
-            height: 10px;
-            background-color: #201e18;
-            border: 1px solid var(--border-color);
-            margin-top: 4px;
-        }
-
-        .perf-bar {
-            height: 100%;
-            background-image: repeating-linear-gradient(
-                45deg,
-                #6b6455,
-                #6b6455 4px,
-                #4a4638 4px,
-                #4a4638 8px
-            );
-        }
-
-        .expand-btn {
-            background: var(--paper);
-            border: 1px solid var(--border-color);
-            color: var(--text-color);
-            width: 32px;
-            height: 32px;
-            cursor: pointer;
-            font-size: 1.1em;
-            font-family: 'Courier Prime', monospace;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .expand-btn:hover {
-            background-color: var(--accent);
-            color: #1a1a1a;
-            border-color: var(--accent);
-        }
-
-        .details-row td {
-            padding: 0;
-            border-bottom: 1px solid var(--border-light);
-        }
-
-        .details-panel {
-            display: none;
-            background-color: #121110;
-            padding: 18px 20px;
-            font-family: 'Courier Prime', monospace;
-            font-size: 0.85em;
-            border-top: 1px dashed var(--border-color);
-        }
-        .details-panel.active {
-            display: block;
-        }
-
-        .detail-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 6px 40px;
-        }
-
-        .detail-item {
-            display: flex;
-            justify-content: space-between;
-            padding: 4px 0;
-            border-bottom: 1px dotted #3a362d;
-        }
-        .detail-item span:first-child {
-            color: var(--text-muted);
-        }
-        .detail-item span:last-child {
-            color: var(--accent);
-            font-weight: 200;
-        }
-
-        .no-details {
-            color: #777;
-            font-style: italic;
-            font-family: 'Merriweather', Georgia, serif;
-        }
-
-        footer {
-            margin-top: 60px;
-        }
-
-        .discord-card {
-            background: #161513;
-            border: 1px solid var(--border-color);
-            padding: 20px;
-            text-align: center;
-            margin-bottom: 40px;
-        }
-
-        .discord-card h3 {
-            border: none;
-            margin-top: 0;
-        }
-
-        .discord-link {
-            display: inline-block;
-            background-color: transparent;
-            color: var(--accent);
-            border: 2px solid var(--accent);
-            padding: 10px 26px;
-            text-decoration: none;
-            font-weight: 700;
-            margin-top: 10px;
-        }
-        .discord-link:hover {
-            background: var(--accent);
-            color: #1a1a1a;
-        }
-
-        .script-wrapper {
-            position: relative;
-            margin-top: 15px;
-            border: 1px solid var(--border-color);
-            background-color: #121110;
-        }
-
-        .copy-btn {
-            position: absolute;
-            top: 8px;
-            right: 25px;
-            background: var(--paper);
-            border: 1px solid var(--border-color);
-            color: var(--text-color);
-            padding: 5px 12px;
-            cursor: pointer;
-            font-family: 'Courier Prime', monospace;
-            font-size: 0.8em;
-            font-weight: 700;
-        }
-        .copy-btn:hover {
-            background: var(--accent);
-            color: #1a1a1a;
-        }
-
-        .script-box {
-            padding: 18px;
-            overflow-x: auto;
-            max-height: 400px;
-            overflow-y: auto;
-        }
-
-        pre {
-            margin: 0;
-            color: #fffff;
-            font-size: 1em;
-            font-family: 'Courier Prime', monospace;
-        }
-
-        @media (max-width: 768px) {
-            table.ranking-table thead {
-                display: none;
-            }
-            table.ranking-table, table.ranking-table tbody, table.ranking-table tr, table.ranking-table td {
-                display: block;
-                width: 100%;
-            }
-            table.ranking-table tr.ranking-row {
-                border-bottom: 2px solid var(--border-color);
-                padding: 10px 0;
-            }
-            table.ranking-table td {
-                border-bottom: none;
-                padding: 6px 14px;
-            }
-        }
+        :root { color-scheme: light; --bg:#fff; --fg:#000; --link:#0000ee; --visited:#551a8b; --active:#ff0000; --border:#999; --head:#c0c0c0; --box:#eee; --bar:#000080; }
+        :root.dark { color-scheme: dark; --bg:#000; --fg:#ccc; --link:#66aaff; --visited:#bb99ff; --active:#ff6666; --border:#555; --head:#333; --box:#111; --bar:#3377cc; }
+        body { font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 13px; background: var(--bg); color: var(--fg); margin: 8px; }
+        .page { max-width: 760px; margin: 0 auto; }
+        h1, .center { text-align: center; }
+        a:link { color: var(--link); }
+        a:visited { color: var(--visited); }
+        a:active { color: var(--active); }
+        table { width: 100%; border: 2px outset var(--border); }
+        th, td { border: 1px inset var(--border); padding: 4px 6px; text-align: left; }
+        th { background: var(--head); }
+        button { background: var(--head); color: var(--fg); border: 2px outset var(--border); font-family: inherit; min-width: 28px; padding: 3px 8px; cursor: pointer; }
+        button:active { border-style: inset; }
+        .logo { width: 32px; height: 32px; object-fit: cover; vertical-align: middle; margin-right: 6px; }
+        span.logo { display: inline-block; background: var(--head); text-align: center; line-height: 32px; font-weight: bold; }
+        .bar { height: 8px; background: var(--bar); }
+        .details { display: none; background: var(--box); }
+        .details.open { display: table-row; }
+        .details table { width: auto; margin: 4px auto; border: 0; }
+        .details td { border: 0; padding: 1px 12px; font-family: "Courier New", monospace; }
+        pre { background: var(--box); border: 2px inset var(--border); padding: 8px; max-height: 400px; overflow: auto; font-family: "Courier New", monospace; font-size: 13px; }
     </style>
 </head>
+
 <body>
-
-<div class="container">
-    <header>
-        <h1>Official Prometheus Benchmark</h1>
-        <div class="subtitle">Performance comparison based on Prometheus Benchmark, run on AMD Ryzen 5 9600X 6-Core Processor (3.90 GHz)</div>
-    </header>
-
-    <table class="ranking-table">
-        <caption>Ranked by total execution time (ascending)</caption>
-        <thead>
-            <tr>
-                <th style="width:40px;">#</th>
-                <th>Obfuscator</th>
-                <th style="width:170px;">Total Time</th>
-                <th style="width:60px; text-align:center;">Info</th>
-            </tr>
-        </thead>
-        <tbody id="ranking-body">
-        </tbody>
-    </table>
-
-    <footer>
-        <div class="discord-card">
-            <h3>Submit your Obfuscator</h3>
-            <p style="color: #999; margin-bottom: 0;">Ping me on Discord to add your result to the leaderboard.</p>
-            <a href="https://dsc.gg/obfuscation" target="_blank" class="discord-link">Join Discord</a>
+    <div class="page">
+        <div style="text-align:right">
+            <button id="theme-btn">Dark mode</button>
         </div>
 
-        <h3>Benchmark Script</h3>
-        <p style="color: #999; font-size: 0.9em;">Obfuscate this script with your obfuscator and submit the obfuscated output.</p>
+        <h1>Official Prometheus Benchmark</h1>
+        <p class="center">Performance comparison based on Prometheus Benchmark, run on AMD Ryzen 5 9600X 6-Core Processor (3.90 GHz)</p>
+        <hr>
 
-        <div class="script-wrapper">
-            <button class="copy-btn" onclick="copyScript()">Copy</button>
-            <div class="script-box">
-                <pre id="script-code"><code>local benchmarks = {}
+        <p>Ranked by total execution time (ascending)</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Obfuscator</th>
+                    <th width="160">Total Time</th>
+                    <th>Info</th>
+                </tr>
+            </thead>
+            <tbody id="ranking-body"></tbody>
+        </table>
+
+        <hr>
+        <h2>Submit your Obfuscator</h2>
+        <p>Ping me on Discord to add your result to the leaderboard: <a href="https://dsc.gg/obfuscation" target="_blank">Join Discord</a></p>
+
+        <hr>
+        <h2>Benchmark Script</h2>
+        <p>Obfuscate this script with your obfuscator and submit the obfuscated output.</p>
+        <button id="copy-btn" onclick="copyScript()">Copy</button>
+        <pre id="script-code">local benchmarks = {}
 
 local function add(name, iters, fn)
     benchmarks[#benchmarks+1] = { name = name, iters = iters, fn = fn }
@@ -496,325 +185,76 @@ for i = 1, #benchmarks do
 end
 
 print()
-print(pad("total", name_w) .. "  " .. pad("", iter_w) .. "  " .. string.format("%.6f", total))</code></pre>
-            </div>
-        </div>
-    </footer>
-</div>
+print(pad("total", name_w) .. "  " .. pad("", iter_w) .. "  " .. string.format("%.6f", total))</pre>
 
-<script>
-
-    const results = [
-        {
-            name: "Buluark V2.1",
-            logo: "resources/buluark.png",
-            link: "https://dsc.gg/obfuscation",
-            totalTime: 1.813,
-            details: {
-                "arithmetic loop": 0.041,
-                "function calls": 0.280,
-                "table create/insert": 0.349,
-                "table iteration": 0.763,
-                "string concat": 0.054,
-                "closure creation": 0.303,
-                "metatable index": 0.023
-            }
-        },
-        {
-            name: "Wynfuscate",
-            logo: "resources/wynfuscate.png",
-            link: "https://wynfuscate.com",
-            totalTime: 5.734,
-            details: {
-                "arithmetic loop": 0.066,
-                "function calls": 0.584,
-                "table create/insert": 0.481,
-                "table iteration": 2.890,
-                "string concat": 0.250,
-                "closure creation": 1.395,
-                "metatable index": 0.065
-            }
-        },
-        {
-            name: "Lightray",
-            logo: "resources/lightray.png",
-            link: "https://discord.gg/J7MTtqrEw2",
-            totalTime: 1.912,
-            details: {
-                "arithmetic loop": 0.074,
-                "function calls": 0.085,
-                "table create/insert": 0.427,
-                "table iteration": 0.882,
-                "string concat": 0.222,
-                "closure creation": 0.182,
-                "metatable index": 0.037
-            }
-        },
-        {
-            name: "IronBrew 1",
-            logo: "resources/ironbrew1.png",
-            link: "https://ironbrew1.com",
-            totalTime: 1.678,
-            details: {
-                "arithmetic loop": 0.016,
-                "function calls": 0.026,
-                "table create/insert": 0.180,
-                "table iteration": 1.061,
-                "string concat": 0.304,
-                "closure creation": 0.075,
-                "metatable index": 0.013
-            }
-        },
-        {
-            name: "Lucine Unreleased",
-            logo: "resources/lucine.png",
-            link: "https://discord.gg/rYxC3wAk",
-            totalTime: 1.287,
-            details: {
-                "arithmetic loop": 0.052,
-                "function calls": 0.135,
-                "table create/insert": 0.146,
-                "table iteration": 0.646,
-                "string concat": 0.196,
-                "closure creation": 0.083,
-                "metatable index": 0.026
-            }
-        },
-        {
-            name: "Goofyscator V5",
-            logo: "resources/goofy.png",
-            link: "https://goofyscator.lua.cz",
-            totalTime: 0.427,
-            details: {
-                "arithmetic loop": 0.001,
-                "function calls": 0.005,
-                "table create/insert": 0.019,
-                "table iteration": 0.081,
-                "string concat": 0.308,
-                "closure creation": 0.009,
-                "metatable index": 0.001
-            }
-        },
-        {
-            name: "Goofyscator V7.1 BETA",
-            logo: "resources/goofy.png",
-            link: "https://goofyscator.lua.cz",
-            totalTime: 0.677,
-            details: {
-                "arithmetic loop": 0.001,
-                "function calls": 0.005,
-                "table create/insert": 0.020,
-                "table iteration": 0.087,
-                "string concat": 0.340,
-                "closure creation": 0.010,
-                "metatable index": 0.212
-            }
-        },
-        {
-            name: "LPS V2",
-            logo: "resources/LPS.png",
-            link: "",
-            totalTime: 0.003,
-            details: {
-                "arithmetic loop": 0.0005,
-                "function calls": 0.0004,
-                "table create/insert": 0.0004,
-                "table iteration": 0.0005,
-                "string concat": 0.0004,
-                "closure creation": 0.0005,
-                "metatable index": 0.0003
-            }
-        },
-        {
-            name: "Luaq",
-            logo: "resources/luaq.png",
-            link: "https://obfuscator.cfd/",
-            totalTime: 0.931,
-            details: {
-                "arithmetic loop": 0.025,
-                "function calls": 0.015,
-                "table create/insert": 0.067,
-                "table iteration": 0.301,
-                "string concat": 0.297,
-                "closure creation": 0.213,
-                "metatable index": 0.010
-            }
-        },
-        {
-            name: "Luraph V15",
-            logo: "resources/lph.png",
-            link: "https://lura.ph",
-            totalTime: 3.576,
-            details: {
-                "arithmetic loop": 0.116,
-                "function calls": 0.511,
-                "table create/insert": 0.278,
-                "table iteration": 1.733,
-                "string concat": 0.290,
-                "closure creation": 0.593,
-                "metatable index": 0.052
-            }
-        },
-        {
-            name: "25ms",
-            logo: "resources/25ms.png",
-            link: "https://discord.gg/mNdpUKwAhv",
-            totalTime: 0.011,
-            details: {
-                "arithmetic loop": 0.001,
-                "function calls": 0.002,
-                "table create/insert": 0.001,
-                "table iteration": 0.001,
-                "string concat": 0.001,
-                "closure creation": 0.001,
-                "metatable index": 0.001
-            }
-        },
-        {
-            name: "Keyforge",
-            logo: "resources/keyforge.png",
-            link: "https://www.keyforge.win/obfuscator",
-            totalTime: 4.891,
-            details: {
-                "arithmetic loop": 0.061,
-                "function calls": 1.163,
-                "table create/insert": 0.750,
-                "table iteration": 1.762,
-                "string concat": 0.287,
-                "closure creation": 0.478,
-                "metatable index": 0.389
-            }
-        },
-        {
-            name: "AM Fuscator",
-            logo: "resources/amfuscator.png",
-            link: "https://discord.gg/REHcV8Ca9v",
-            totalTime: 1.945,
-            details: {
-                "arithmetic loop": 0.033,
-                "function calls": 0.259,
-                "table create/insert": 0.346,
-                "table iteration": 0.789,
-                "string concat": 0.275,
-                "closure creation": 0.220,
-                "metatable index": 0.020
-            }
-        },
-        {
-            name: "Moonveil 2.1.1 CAT VM",
-            logo: "resources/moonveil.png",
-            link: "https://moonveil.cc",
-            totalTime: 7.061,
-            details: {
-                "arithmetic loop": 0.163,
-                "function calls": 0.304,
-                "table create/insert": 0.954,
-                "table iteration": 4.371,
-                "string concat": 0.308,
-                "closure creation": 0.859,
-                "metatable index": 0.100
-            }
-        }
-    ];
-
-    results.sort((a, b) => a.totalTime - b.totalTime);
-
-    const maxTimeRef = Math.max(...results.map(r => r.totalTime));
-
-    const tableBody = document.getElementById('ranking-body');
-
-    results.forEach((item, index) => {
-        const rank = index + 1;
-        let barWidth = Math.min((item.totalTime / maxTimeRef) * 100, 100);
-        const initial = item.name.trim().charAt(0).toUpperCase();
-
-        const row = document.createElement('tr');
-        row.className = 'ranking-row';
-
-        row.innerHTML = `
-            <td class="rank">${rank}</td>
-            <td>
-                <div class="obf-info">
-                    <img src="${item.logo}" alt="${item.name}" class="obf-logo">
-                    <a href="${item.link}" target="_blank" class="obf-name">${item.name}</a>
-                </div>
-            </td>
-            <td>
-                <span class="time-value">${item.totalTime.toFixed(3)}s</span>
-                <div class="perf-bar-container">
-                    <div class="perf-bar" style="width: ${barWidth}%"></div>
-                </div>
-            </td>
-            <td style="text-align: center;">
-                <button class="expand-btn" onclick="toggleDetails(${index})">+</button>
-            </td>
-        `;
-
-        const img = row.querySelector('.obf-logo');
-        img.onerror = function() {
-            this.outerHTML = `<div class="obf-logo-fallback">${initial}</div>`;
-        };
-
-        const detailsRow = document.createElement('tr');
-        detailsRow.className = 'details-row';
-        const detailsCell = document.createElement('td');
-        detailsCell.colSpan = 4;
-
-        const detailsPanel = document.createElement('div');
-        detailsPanel.className = 'details-panel';
-        detailsPanel.id = `details-${index}`;
-
-        if (item.details) {
-            let detailsHTML = '<div class="detail-grid">';
-            for (const [testName, time] of Object.entries(item.details)) {
-                detailsHTML += `
-                    <div class="detail-item">
-                        <span>${testName}</span>
-                        <span>${time.toFixed(6)}s</span>
-                    </div>
-                `;
-            }
-            detailsHTML += '</div>';
-            detailsPanel.innerHTML = detailsHTML;
-        } else {
-            detailsPanel.innerHTML = '<div class="no-details">Detailed breakdown not available for this entry yet.</div>';
-        }
-
-        detailsCell.appendChild(detailsPanel);
-        detailsRow.appendChild(detailsCell);
-
-        tableBody.appendChild(row);
-        tableBody.appendChild(detailsRow);
-    });
-
-    function toggleDetails(index) {
-        const panel = document.getElementById(`details-${index}`);
-        const row = panel.closest('tr').previousElementSibling;
-        const btn = row.querySelector('.expand-btn');
-
-        if (panel.classList.contains('active')) {
-            panel.classList.remove('active');
-            btn.classList.remove('active');
-            btn.innerHTML = '+';
-        } else {
-            panel.classList.add('active');
-            btn.classList.add('active');
-            btn.innerHTML = '&minus;';
-        }
-    }
-
-    function copyScript() {
-        const code = document.getElementById('script-code').innerText;
-        navigator.clipboard.writeText(code).then(() => {
-            const btn = document.querySelector('.copy-btn');
-            const originalText = btn.innerText;
-            btn.innerText = "Copied!";
-            setTimeout(() => {
-                btn.innerText = originalText;
-            }, 2000);
+    </div>
+    <script>
+        const tests = ["arithmetic loop", "function calls", "table create/insert", "table iteration", "string concat", "closure creation", "metatable index"];
+        
+        // [name, logo, link, total, [times in the same order as "tests"]]
+        const results = [
+          ["Buluark V2.1",         "buluark",    "https://dsc.gg/obfuscation",         1.813, [0.041, 0.280, 0.349, 0.763, 0.054, 0.303, 0.023]],
+          ["Wynfuscate",           "wynfuscate", "https://wynfuscate.com",             5.734, [0.066, 0.584, 0.481, 2.890, 0.250, 1.395, 0.065]],
+          ["Lightray",             "lightray",   "https://discord.gg/J7MTtqrEw2",      1.912, [0.074, 0.085, 0.427, 0.882, 0.222, 0.182, 0.037]],
+          ["IronBrew 1",           "ironbrew1",  "https://ironbrew1.com",                1.678, [0.016, 0.026, 0.180, 1.061, 0.304, 0.075, 0.013]],
+          ["Lucine Unreleased",    "lucine",     "https://discord.gg/rYxC3wAk",        1.287, [0.052, 0.135, 0.146, 0.646, 0.196, 0.083, 0.026]],
+          ["Goofyscator V5",       "goofy",      "https://goofyscator.lua.cz",         0.427, [0.001, 0.005, 0.019, 0.081, 0.308, 0.009, 0.001]],
+          ["Goofyscator V7.1 BETA","goofy",      "https://goofyscator.lua.cz",         0.677, [0.001, 0.005, 0.020, 0.087, 0.340, 0.010, 0.212]],
+          ["LPS V2",               "LPS",        "",                                   0.003, [0.0005, 0.0004, 0.0004, 0.0005, 0.0004, 0.0005, 0.0003]],
+          ["Luaq",                 "luaq",       "https://obfuscator.cfd/",            0.931, [0.025, 0.015, 0.067, 0.301, 0.297, 0.213, 0.010]],
+          ["Luraph V15",           "lph",        "https://lura.ph",                    3.576, [0.116, 0.511, 0.278, 1.733, 0.290, 0.593, 0.052]],
+          ["25ms",                 "25ms",       "https://discord.gg/mNdpUKwAhv",      0.011, [0.001, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001]],
+          ["Keyforge",             "keyforge",   "https://www.keyforge.win/obfuscator",4.891, [0.061, 1.163, 0.750, 1.762, 0.287, 0.478, 0.389]],
+          ["AM Fuscator",          "amfuscator", "https://discord.gg/REHcV8Ca9v",      1.945, [0.033, 0.259, 0.346, 0.789, 0.275, 0.220, 0.020]],
+          ["Moonveil 2.1.1 CAT VM","moonveil",   "https://moonveil.cc",                7.061, [0.163, 0.304, 0.954, 4.371, 0.308, 0.859, 0.100]],
+        ];
+        
+        results.sort((a, b) => a[3] - b[3]);
+        const max = Math.max(...results.map(r => r[3]));
+        const body = document.getElementById("ranking-body");
+        
+        results.forEach(([name, logo, link, total, times], i) => {
+            const row = body.insertRow();
+            const label = link ? `<a href="${link}" target="_blank">${name}</a>` : name;
+            row.innerHTML = `
+                <td>${i + 1}</td>
+                <td><img src="resources/${logo}.png" alt="" class="logo"><b>${label}</b></td>
+                <td>${total.toFixed(3)}s<div class="bar" style="width:${total / max * 100}%"></div></td>
+                <td><button aria-label="Details for ${name}">+</button></td>`;
+        
+            const img = row.querySelector("img");
+            img.onerror = () => img.outerHTML = `<span class="logo">${name[0]}</span>`;
+        
+            const details = body.insertRow();
+            details.className = "details";
+            details.innerHTML = `<td colspan="4"><table>${tests.map((t, n) =>
+                `<tr><td>${t}</td><td>${times[n].toFixed(6)}s</td></tr>`).join("")}</table></td>`;
+        
+            const btn = row.querySelector("button");
+            btn.onclick = () => btn.textContent = details.classList.toggle("open") ? "-" : "+";
         });
-    }
-</script>
-
+        
+        const themeBtn = document.getElementById("theme-btn");
+        function setTheme(dark) {
+            document.documentElement.classList.toggle("dark", dark);
+            themeBtn.textContent = dark ? "Light mode" : "Dark mode";
+        }
+        try { setTheme(localStorage.getItem("theme") === "dark"); } catch (e) {}
+        themeBtn.onclick = () => {
+            const dark = !document.documentElement.classList.contains("dark");
+            setTheme(dark);
+            try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
+        };
+        
+        function copyScript() {
+            const code = document.getElementById("script-code").textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                const btn = document.getElementById("copy-btn");
+                btn.textContent = "Copied!";
+                setTimeout(() => btn.textContent = "Copy", 2000);
+            });
+        }
+    </script>
 </body>
+
 </html>

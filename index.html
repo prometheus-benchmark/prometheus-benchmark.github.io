@@ -1,67 +1,433 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lua Obfuscator Benchmark</title>
-    <style>
-        :root { color-scheme: light; --bg:#fff; --fg:#000; --link:#0000ee; --visited:#551a8b; --active:#ff0000; --border:#999; --head:#c0c0c0; --box:#eee; --bar:#000080; }
-        :root.dark { color-scheme: dark; --bg:#000; --fg:#ccc; --link:#66aaff; --visited:#bb99ff; --active:#ff6666; --border:#555; --head:#333; --box:#111; --bar:#3377cc; }
-        body { font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 13px; background: var(--bg); color: var(--fg); margin: 8px; }
-        .page { max-width: 760px; margin: 0 auto; }
-        h1, .center { text-align: center; }
-        a:link { color: var(--link); }
-        a:visited { color: var(--visited); }
-        a:active { color: var(--active); }
-        table { width: 100%; border: 2px outset var(--border); }
-        th, td { border: 1px inset var(--border); padding: 4px 6px; text-align: left; }
-        th { background: var(--head); }
-        button { background: var(--head); color: var(--fg); border: 2px outset var(--border); font-family: inherit; min-width: 28px; padding: 3px 8px; cursor: pointer; }
-        button:active { border-style: inset; }
-        .logo { width: 32px; height: 32px; object-fit: cover; vertical-align: middle; margin-right: 6px; }
-        span.logo { display: inline-block; background: var(--head); text-align: center; line-height: 32px; font-weight: bold; }
-        .bar { height: 8px; background: var(--bar); }
-        .details { display: none; background: var(--box); }
-        .details.open { display: table-row; }
-        .details table { width: auto; margin: 4px auto; border: 0; }
-        .details td { border: 0; padding: 1px 12px; font-family: "Courier New", monospace; }
-        pre { background: var(--box); border: 2px inset var(--border); padding: 8px; max-height: 400px; overflow: auto; font-family: "Courier New", monospace; font-size: 13px; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Official Prometheus Benchmark</title>
+<style>
+:root { color-scheme: light; --bg:#fff; --fg:#000; --link:#0000ee; --visited:#551a8b; --active:#ff0000; --border:#999; --head:#c0c0c0; --box:#eee; --bar:#000080; }
+:root.dark { color-scheme: dark; --bg:#000; --fg:#ccc; --link:#66aaff; --visited:#bb99ff; --active:#ff6666; --border:#555; --head:#333; --box:#111; --bar:#3377cc; }
+body { font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 13px; background: var(--bg); color: var(--fg); margin: 8px; }
+.page { max-width: 900px; margin: 0 auto; }
+h1, .center { text-align: center; }
+a:link { color: var(--link); } a:visited { color: var(--visited); } a:active { color: var(--active); }
+table { width: 100%; border: 2px outset var(--border); }
+th, td { border: 1px inset var(--border); padding: 4px 6px; text-align: left; }
+th { background: var(--head); }
+button { background: var(--head); color: var(--fg); border: 2px outset var(--border); font-family: inherit; min-width: 28px; padding: 3px 8px; cursor: pointer; }
+button:active { border-style: inset; }
+.logo { width: 32px; height: 32px; object-fit: cover; vertical-align: middle; margin-right: 6px; }
+span.logo { display: inline-block; background: var(--head); text-align: center; line-height: 32px; font-weight: bold; }
+.bar { height: 8px; background: var(--bar); }
+.details { display: none; background: var(--box); } .details.open { display: table-row; }
+.details table { max-width: 100%; width: auto; margin: 4px auto; border: 0; }
+.details td, .details th { border: 0; padding: 1px 12px; font-family: "Courier New", monospace; overflow-wrap: anywhere; }
+pre { background: var(--box); border: 2px inset var(--border); padding: 8px; max-height: 400px; overflow: auto; font-family: "Courier New", monospace; font-size: 13px; }
+.note { border: 1px solid var(--border); background: var(--box); padding: 8px; }
+.table-wrap { overflow-x: auto; } .num { white-space: nowrap; font-variant-numeric: tabular-nums; } .sub { font-size: 11px; }
+.baseline { background: var(--box); } li { margin-bottom: 5px; }
+</style>
 </head>
-
 <body>
-    <div class="page">
-        <div style="text-align:right">
-            <button id="theme-btn">Dark mode</button>
-        </div>
+<div class="page">
+<div style="text-align:right"><button id="theme-btn" type="button">Dark mode</button></div>
+<h1>Official Prometheus Benchmark</h1>
+<p class="center">Luau obfuscator performance comparison<br>AMD Ryzen 5 9600X 6-Core Processor (3.90 GHz)</p>
+<p class="center"><a href="#v2">Prometheus-2</a> | <a href="#v1">Prometheus V1 (archive)</a> | <a href="#rules">Rules</a> | <a href="#submit">Submit</a></p>
+<hr>
+<h2 id="v2">Prometheus-2 (2.0.0-rc2)</h2>
+<p>Luau benchmark with seven tests and five timed rounds per test.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>#</th><th>Obfuscator</th><th>Total time</th><th>Slowdown</th><th>Wall time</th><th>Test date (UTC)</th><th>Info</th></tr></thead>
+<tbody id="ranking-v2"></tbody>
+</table></div>
+<p class="sub" id="baseline-note"></p>
+<p>Ranked by slowdown. Each sample is tested with three private seeds against the original. Total time is the median of the three results. Slowdown is the median of the three sample/original ratios. Wall time includes startup and warmup.</p>
+<h3 id="rules">Prometheus-2 rules</h3>
+<pre>luau -O1 prepared.luau -a SEED</pre>
+<ol>
+<li>Target: Luau. The output must run in the standalone Luau CLI without external dependencies.</li>
+<li>All tests use the same PC and Luau build, with <code>-O1</code>. No native codegen or compiler directives that change these settings.</li>
+<li>Three new seeds are chosen after each submission. The runner sets the global <code>PROMETHEUS_SEED</code> before both scripts.</li>
+<li>All checksums must match. Do not edit the benchmark, skip tests or change timers. Normal compiler optimizations are allowed.</li>
+<li>Both internal time and full process time are measured. Unusual results are checked before being added.</li>
+</ol>
+<p class="sub">Checksums help catch incorrect results, but do not prove that every operation was executed.</p>
+<h3>Prometheus-2 script</h3>
+<p>Use this script for new submissions. Keep access to the global <code>PROMETHEUS_SEED</code> intact.</p>
+<button type="button" class="copy" data-code="script-v2">Copy</button> <button type="button" class="download" data-code="script-v2" data-file="Prometheus-2.luau">Download</button>
+<pre id="script-v2">-- Prometheus-2 2.0.0-rc2
 
-        <h1>Official Prometheus Benchmark</h1>
-        <p class="center">Performance comparison based on Prometheus Benchmark, run on AMD Ryzen 5 9600X 6-Core Processor (3.90 GHz)</p>
-        <hr>
+local VERSION = "2.0.0-rc2"
+local P = 2147483647.0
+local Q = 65521.0
+local WIDTH = 8192
+local BLOCK = 64
+local STR_BLOCK = 32
+local ENTRIES = 128
+local ROUNDS = 5
 
-        <p>Ranked by total execution time (ascending)</p>
-        <table>
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Obfuscator</th>
-                    <th width="160">Total Time</th>
-                    <th>Info</th>
-                </tr>
-            </thead>
-            <tbody id="ranking-body"></tbody>
-        </table>
+local function nextSeed(s)
+    return (s * 48271) % P
+end
 
-        <hr>
-        <h2>Submit your Obfuscator</h2>
-        <p>Ping me on Discord to add your result to the leaderboard: <a href="https://dsc.gg/obfuscation" target="_blank">Join Discord</a></p>
+local function mix(h, v)
+    return (h * 65599 + v) % P
+end
 
-        <hr>
-        <h2>Benchmark Script</h2>
-        <p>Obfuscate this script with your obfuscator and submit the obfuscated output.</p>
-        <button id="copy-btn" onclick="copyScript()">Copy</button>
-        <pre id="script-code">local benchmarks = {}
+local function makeInput(seed)
+    local data = {}
+    local s = seed
+    for i = 1, WIDTH do
+        s = nextSeed(s)
+        data[i] = s % Q
+    end
+    local fragments = {}
+    for i = 1, 256 do
+        s = nextSeed(s)
+        local a = 33 + s % 90
+        s = nextSeed(s)
+        local b = 33 + s % 90
+        s = nextSeed(s)
+        local c = 33 + s % 90
+        local len = 1 + s % 3
+        if len == 1 then
+            fragments[i] = string.char(a)
+        elseif len == 2 then
+            fragments[i] = string.char(a, b)
+        else
+            fragments[i] = string.char(a, b, c)
+        end
+    end
+    return { data = data, fragments = fragments, seed = seed }
+end
+
+local function arithmetic(n, input)
+    local d = input.data
+    local x = input.seed % Q
+    local y = d[1]
+    local p = 1
+    for i = 1, n do
+        local v = d[p]
+        x = (x * (v + 1) + y + i) % Q
+        if x % 2 == 0 then
+            y = (y + x * 3 + v) % Q
+        else
+            y = (y * 5 + x + v) % Q
+        end
+        p = p + 1
+        if p &gt; WIDTH then p = 1 end
+    end
+    return mix(x, y)
+end
+
+local function calls(n, input)
+    local d = input.data
+    local bank = {
+        function(a, b, c) return (a + b * c + 17) % Q end,
+        function(a, b, c) return (a * (b + 1) + c) % Q end,
+        function(a, b, c) return (a + b + c * c) % Q end,
+        function(a, b, c) return (a * a + b * 3 + c) % Q end,
+    }
+    local x = input.seed % Q
+    local y = d[1]
+    local p = 1
+    for i = 1, n do
+        local v = d[p]
+        local f = bank[(v + x) % 4 + 1]
+        x = f(x, v, y)
+        y = (y + x + v + i) % Q
+        p = p + 1
+        if p &gt; WIDTH then p = 1 end
+    end
+    return mix(x, y)
+end
+
+local function tables(n, input)
+    local d = input.data
+    local live = {}
+    local x = input.seed % Q
+    local h = input.seed
+    local p = 1
+    for batch = 1, n / BLOCK do
+        for j = 1, BLOCK do
+            local v = d[p]
+            local t = {v, x, (v + x + j) % Q}
+            t[4] = (v * (x + 1) + batch) % Q
+            live[j] = t
+            x = (x + t[4] + j) % Q
+            p = p + 1
+            if p &gt; WIDTH then p = 1 end
+        end
+        local stride = 2 * (x % (BLOCK / 2)) + 1
+        local index = x % BLOCK
+        for j = 1, BLOCK do
+            local t = live[index + 1]
+            local other = live[(index + stride) % BLOCK + 1]
+            local a, b, c, e = t[1], t[2], t[3], t[4]
+            other[2] = (other[2] + a + e) % Q
+            x = (x + a * 3 + b * 5 + c * 7 + e * 11) % Q
+            h = (h * 65599 + x) % P
+            index = (index + stride) % BLOCK
+        end
+        h = mix(h, live[x % BLOCK + 1][2])
+        for j = 1, BLOCK do
+            h = (h * 65599 + live[j][2]) % P
+        end
+    end
+    return mix(h, x)
+end
+
+local function iteration(n, input)
+    local d = input.data
+    local t, keys = {}, {}
+    for j = 1, ENTRIES do
+        local k = 4 * j + d[j] % 4
+        keys[j] = k
+        t[k] = d[j + ENTRIES]
+    end
+    local x = input.seed % Q
+    local h = input.seed
+    local p = 1
+    for i = 1, n do
+        local v = d[p]
+        local k = keys[(x + v) % ENTRIES + 1]
+        t[k] = (t[k] + v + x + i) % Q
+        local salt = (x + v + i) % Q
+        local sum = 0
+        for key, value in pairs(t) do
+            sum = sum + (value * (salt + key) + key * key) % Q
+        end
+        x = (sum + x + salt) % Q
+        h = (h * 65599 + sum + x) % P
+        p = p + 1
+        if p &gt; WIDTH then p = 1 end
+    end
+    return mix(h, x)
+end
+
+local function strings(n, input)
+    local d, fragments = input.data, input.fragments
+    local x = input.seed % Q
+    local h = input.seed
+    local p = 1
+    for batch = 1, n / STR_BLOCK do
+        local s = ""
+        for j = 1, STR_BLOCK do
+            local v = d[p]
+            s = s .. fragments[(x + v) % 256 + 1]
+            local len = #s
+            local c = string.byte(s, (x + v) % len + 1)
+            x = (x * 3 + c + len + v) % Q
+            p = p + 1
+            if p &gt; WIDTH then p = 1 end
+        end
+        h = mix(h, #s)
+        for j = 1, #s, 4 do
+            local a, b, c, e = string.byte(s, j, math.min(j + 3, #s))
+            local word = a + (b or 0) * 256 + (c or 0) * 65536 + (e or 0) * 16777216
+            h = (h * 65599 + word) % P
+        end
+        h = mix(h, x)
+    end
+    return mix(h, x)
+end
+
+local function closures(n, input)
+    local d = input.data
+    local live = {}
+    local x = input.seed % Q
+    local h = input.seed
+    local p = 1
+    for batch = 1, n / BLOCK do
+        for j = 1, BLOCK do
+            local v = d[p]
+            local state = (x + v + j + batch) % Q
+            live[j] = function(delta)
+                state = (state + delta * (v + 1) + 1) % Q
+                return state
+            end
+            p = p + 1
+            if p &gt; WIDTH then p = 1 end
+        end
+        local stride = 2 * (x % (BLOCK / 2)) + 1
+        local index = x % BLOCK
+        for pass = 1, 2 do
+            for j = 1, BLOCK do
+                x = live[index + 1]((x + j + pass) % Q)
+                h = (h * 65599 + x) % P
+                index = (index + stride) % BLOCK
+            end
+            index = (index + 1) % BLOCK
+        end
+    end
+    return mix(h, x)
+end
+
+local function metatables(n, input)
+    local d = input.data
+    local keys = {"a", "b", "c", "d", "e", "f", "g", "h"}
+    local bases, proxies = {}, {}
+    for j = 1, 2 do
+        local base = {}
+        for k = 1, #keys do base[keys[k]] = d[(j - 1) * #keys + k] end
+        bases[j] = base
+        proxies[j] = setmetatable({}, {__index = base})
+    end
+    local x = input.seed % Q
+    local h = input.seed
+    local p = 1
+    for i = 1, n do
+        local v = d[p]
+        local which = (x + v) % 2 + 1
+        local key = keys[(x + i) % #keys + 1]
+        local key2 = keys[(v + i) % #keys + 1]
+        local proxy = proxies[which]
+        local old = proxy[key]
+        bases[which][key] = (old + v + x + i) % Q
+        local new = proxy[key]
+        local other = proxies[3 - which][key2]
+        x = (new * 3 + old + other + x) % Q
+        h = (h * 65599 + x) % P
+        p = p + 1
+        if p &gt; WIDTH then p = 1 end
+    end
+    return mix(h, x)
+end
+
+local benchmarks = {
+    {"arithmetic",    524288, arithmetic},
+    {"function calls", 393216, calls},
+    {"table create",  131072, tables},
+    {"table iteration",  8192, iteration},
+    {"string concat",  131072, strings},
+    {"closure",        131072, closures},
+    {"metatable",      262144, metatables},
+}
+
+local seed = tonumber(PROMETHEUS_SEED)
+assert(seed and seed &gt;= 1 and seed &lt; P and seed == math.floor(seed),
+    "seed must be an integer in [1, 2147483646]")
+seed = seed + 0.0
+
+local times, digests = {}, {}
+local master = seed
+local warmup = {}
+for i = 1, #benchmarks do
+    times[i], digests[i] = {}, {}
+    master = nextSeed(master)
+    warmup[i] = benchmarks[i][3](benchmarks[i][2], makeInput(master))
+end
+
+for round = 1, ROUNDS do
+    local seeds = {}
+    local order = {}
+    for i = 1, #benchmarks do
+        master = nextSeed(master)
+        seeds[i] = master
+        order[i] = i
+    end
+    local shuffle = nextSeed(master)
+    for j = #order, 2, -1 do
+        shuffle = nextSeed(shuffle)
+        local k = shuffle % j + 1
+        order[j], order[k] = order[k], order[j]
+    end
+    for j = 1, #order do
+        local id = order[j]
+        local b = benchmarks[id]
+        local input = makeInput(seeds[id])
+        local start = os.clock()
+        local result = b[3](b[2], input)
+        local elapsed = os.clock() - start
+        assert(type(result) == "number" and result &gt;= 0 and result &lt; P
+            and result == math.floor(result), "invalid checksum")
+        assert(elapsed &gt;= 0, "invalid elapsed time")
+        times[id][round] = elapsed
+        digests[id][round] = result
+    end
+end
+
+local function median(values)
+    local copy = {}
+    for i = 1, #values do copy[i] = values[i] end
+    table.sort(copy)
+    return copy[(#copy + 1) / 2]
+end
+
+print("Prometheus-2 " .. VERSION)
+print(string.format("seed=%d rounds=%d", seed, ROUNDS))
+print(string.format("%-18s %12s %12s", "name", "median(s)", "checksum"))
+local total, checksum = 0, seed
+for i = 1, #benchmarks do
+    local b = benchmarks[i]
+    local t = median(times[i])
+    total = total + t
+    local h = mix(i, warmup[i])
+    for round = 1, ROUNDS do
+        h = mix(h, digests[i][round])
+    end
+    checksum = mix(checksum, h)
+    print(string.format("%-18s %12.6f %12d", b[1], t, h))
+end
+print(string.format("total=%.6f checksum=%d", total, checksum))
+</pre>
+<details><summary>Reference checksums (public test seeds)</summary>
+<p>Use these seeds to check your output. For a local test, prepend <code>PROMETHEUS_SEED = 123456789;</code> to a temporary copy and run it with <code>luau -O1</code>. Ranking seeds are private.</p>
+<button type="button" class="copy" data-code="reference-checksums">Copy</button> <button type="button" class="download" data-code="reference-checksums" data-file="Prometheus-2-reference-checksums.txt">Download</button>
+<pre id="reference-checksums">Prometheus-2 2.0.0-rc2
+SHA256 dc0385d8a9b1e133e7c4fd7ac24015e5c978e1db87ae371cf25e1558e6fcd7ae
+
+seed=123456789 rounds=5
+arithmetic checksum=744722987
+function calls checksum=683390999
+table create checksum=1273103101
+table iteration checksum=318234218
+string concat checksum=62217380
+closure checksum=702786828
+metatable checksum=385222286
+total checksum=2030693412
+
+seed=987654321 rounds=5
+arithmetic checksum=1058955786
+function calls checksum=526974596
+table create checksum=281127750
+table iteration checksum=1054718020
+string concat checksum=486646766
+closure checksum=2033714571
+metatable checksum=859719205
+total checksum=1769239326
+
+seed=1 rounds=5
+arithmetic checksum=1189213155
+function calls checksum=271860007
+table create checksum=20097873
+table iteration checksum=1917842527
+string concat checksum=148427615
+closure checksum=1524655388
+metatable checksum=40829405
+total checksum=1879163066
+
+seed=2147483646 rounds=5
+arithmetic checksum=148036170
+function calls checksum=1893821391
+table create checksum=772757281
+table iteration checksum=252316541
+string concat checksum=2109334996
+closure checksum=336858421
+metatable checksum=1813100278
+total checksum=1107967149
+</pre>
+</details>
+<hr>
+<h2 id="v1">Prometheus V1 (archive)</h2>
+<p>Old results. V1 and V2 are not directly comparable. Test dates and file sizes were not recorded.</p>
+<p>Ranked by total time. Target: Luau.</p>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Obfuscator</th><th width="160">Total Time</th><th>Info</th></tr></thead><tbody id="ranking-v1"></tbody></table></div>
+<details><summary>Original V1 benchmark script</summary>
+<p>For reference only.</p>
+<button type="button" class="copy" data-code="script-v1">Copy</button> <button type="button" class="download" data-code="script-v1" data-file="Prometheus-1.luau">Download</button>
+<pre id="script-v1">local benchmarks = {}
 
 local function add(name, iters, fn)
     benchmarks[#benchmarks+1] = { name = name, iters = iters, fn = fn }
@@ -86,7 +452,7 @@ add("function calls", 400000, function(iters)
     return s
 end)
 
--- Table creation & insertion
+-- Table creation &amp; insertion
 add("table create/insert", 600000, function(iters)
     local last
     for i = 1, iters do
@@ -157,14 +523,14 @@ local iter_w = 10
 local time_w = 8
 for i = 1, #benchmarks do
     local b = benchmarks[i]
-    if #b.name > name_w then name_w = #b.name end
+    if #b.name &gt; name_w then name_w = #b.name end
     local ilen = string.len(tostring(b.iters))
-    if ilen > iter_w then iter_w = ilen end
+    if ilen &gt; iter_w then iter_w = ilen end
 end
 
 local function pad(s, w)
     local l = #s
-    if l < w then
+    if l &lt; w then
         return s .. string.rep(" ", w - l)
     end
     return s
@@ -180,81 +546,118 @@ for i = 1, #benchmarks do
     local t = run(b)
     total = total + t;
     local time_s = string.format("%.6f", t)
-    if #time_s > time_w then time_w = #time_s end
+    if #time_s &gt; time_w then time_w = #time_s end
     print(pad(b.name, name_w) .. "  " .. pad(tostring(b.iters), iter_w) .. "  " .. time_s)
 end
 
 print()
-print(pad("total", name_w) .. "  " .. pad("", iter_w) .. "  " .. string.format("%.6f", total))</pre>
-
-    </div>
-    <script>
-        const tests = ["arithmetic loop", "function calls", "table create/insert", "table iteration", "string concat", "closure creation", "metatable index"];
-        
-        // [name, logo, link, total, [times in the same order as "tests"]]
-        const results = [
-          ["Buluark V2.1",         "buluark",    "https://dsc.gg/obfuscation",         1.813, [0.041, 0.280, 0.349, 0.763, 0.054, 0.303, 0.023]],
-          ["Wynfuscate",           "wynfuscate", "https://wynfuscate.com",             5.734, [0.066, 0.584, 0.481, 2.890, 0.250, 1.395, 0.065]],
-          ["Lightray",             "lightray",   "https://discord.gg/J7MTtqrEw2",      1.912, [0.074, 0.085, 0.427, 0.882, 0.222, 0.182, 0.037]],
-          ["IronBrew 1",           "ironbrew1",  "https://ironbrew1.com",                1.678, [0.016, 0.026, 0.180, 1.061, 0.304, 0.075, 0.013]],
-          ["Lucine Unreleased",    "lucine",     "https://discord.gg/rYxC3wAk",        1.287, [0.052, 0.135, 0.146, 0.646, 0.196, 0.083, 0.026]],
-          ["Goofyscator V5",       "goofy",      "https://goofyscator.lua.cz",         0.427, [0.001, 0.005, 0.019, 0.081, 0.308, 0.009, 0.001]],
-          ["Goofyscator V7.1 BETA","goofy",      "https://goofyscator.lua.cz",         0.677, [0.001, 0.005, 0.020, 0.087, 0.340, 0.010, 0.212]],
-          ["LPS V2",               "LPS",        "",                                   0.003, [0.0005, 0.0004, 0.0004, 0.0005, 0.0004, 0.0005, 0.0003]],
-          ["Luaq",                 "luaq",       "https://obfuscator.cfd/",            0.931, [0.025, 0.015, 0.067, 0.301, 0.297, 0.213, 0.010]],
-          ["Luraph V15",           "lph",        "https://lura.ph",                    3.576, [0.116, 0.511, 0.278, 1.733, 0.290, 0.593, 0.052]],
-          ["25ms",                 "25ms",       "https://discord.gg/mNdpUKwAhv",      0.011, [0.001, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001]],
-          ["Keyforge",             "keyforge",   "https://www.keyforge.win/obfuscator",4.891, [0.061, 1.163, 0.750, 1.762, 0.287, 0.478, 0.389]],
-          ["AM Fuscator",          "amfuscator", "https://discord.gg/REHcV8Ca9v",      1.945, [0.033, 0.259, 0.346, 0.789, 0.275, 0.220, 0.020]],
-          ["Moonveil 2.1.1 CAT VM","moonveil",   "https://moonveil.cc",                7.061, [0.163, 0.304, 0.954, 4.371, 0.308, 0.859, 0.100]],
-        ];
-        
-        results.sort((a, b) => a[3] - b[3]);
-        const max = Math.max(...results.map(r => r[3]));
-        const body = document.getElementById("ranking-body");
-        
-        results.forEach(([name, logo, link, total, times], i) => {
-            const row = body.insertRow();
-            const label = link ? `<a href="${link}" target="_blank">${name}</a>` : name;
-            row.innerHTML = `
-                <td>${i + 1}</td>
-                <td><img src="resources/${logo}.png" alt="" class="logo"><b>${label}</b></td>
-                <td>${total.toFixed(3)}s<div class="bar" style="width:${total / max * 100}%"></div></td>
-                <td><button aria-label="Details for ${name}">+</button></td>`;
-        
-            const img = row.querySelector("img");
-            img.onerror = () => img.outerHTML = `<span class="logo">${name[0]}</span>`;
-        
-            const details = body.insertRow();
-            details.className = "details";
-            details.innerHTML = `<td colspan="4"><table>${tests.map((t, n) =>
-                `<tr><td>${t}</td><td>${times[n].toFixed(6)}s</td></tr>`).join("")}</table></td>`;
-        
-            const btn = row.querySelector("button");
-            btn.onclick = () => btn.textContent = details.classList.toggle("open") ? "-" : "+";
-        });
-        
-        const themeBtn = document.getElementById("theme-btn");
-        function setTheme(dark) {
-            document.documentElement.classList.toggle("dark", dark);
-            themeBtn.textContent = dark ? "Light mode" : "Dark mode";
-        }
-        try { setTheme(localStorage.getItem("theme") === "dark"); } catch (e) {}
-        themeBtn.onclick = () => {
-            const dark = !document.documentElement.classList.contains("dark");
-            setTheme(dark);
-            try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
-        };
-        
-        function copyScript() {
-            const code = document.getElementById("script-code").textContent;
-            navigator.clipboard.writeText(code).then(() => {
-                const btn = document.getElementById("copy-btn");
-                btn.textContent = "Copied!";
-                setTimeout(() => btn.textContent = "Copy", 2000);
-            });
-        }
-    </script>
+print(pad("total", name_w) .. "  " .. pad("", iter_w) .. "  " .. string.format("%.6f", total))
+</pre></details>
+<hr>
+<h2 id="submit">Submit your Obfuscator</h2>
+<p>Send the obfuscated script, name, version and preset on Discord. Target: Luau. <a href="https://dsc.gg/obfuscation" target="_blank" rel="noopener noreferrer">Join Discord</a>.</p>
+</div>
+<script type="application/json" id="ranking-data">
+{
+  "runtimeSha256": "c54bd2c852de932c23eada4f8f33cd5770704370147c733af6ded55f25f6ebfa",
+  "sourceSha256": "dc0385d8a9b1e133e7c4fd7ac24015e5c978e1db87ae371cf25e1558e6fcd7ae",
+  "results": [
+    {"id":"20261214T200414Z-ee881aaf","name":"Goofyscator V14.6 fox","family":"Goofyscator","version":null,"target":"Luau standalone","logo":"goofy","link":"https://goofyscator.lua.cz","preset":"Fox","date":"2026-12-14","receivedAt":null,"archivedAt":"2026-12-14T20:04:14.844+00:00","testStartedAt":"2026-12-14T20:04:14.925+00:00","testFinishedAt":"2026-12-14T20:05:17.371+00:00","bytes":167186,"sha256":"d83707795c8aca9aaaec0e9fd12401c342c4ad1a1bc30925bb5826e1cf8440e9","runs":[{"base":[0.020836,0.020437,0.018681,0.012536,0.017015,0.016854,0.02582],"sample":[0.309742,0.517354,0.302555,0.233274,0.998322,0.439338,0.322874],"total":[0.132179,3.123459],"wall":[0.848717,19.848273],"baseStartedAt":"2026-12-14T20:04:14.928+00:00","baseFinishedAt":"2026-12-14T20:04:15.777+00:00","sampleStartedAt":"2026-12-14T20:04:15.777+00:00","sampleFinishedAt":"2026-12-14T20:04:35.626+00:00"},{"base":[0.023665,0.024741,0.023481,0.01387,0.017145,0.018007,0.029623],"sample":[0.307623,0.511405,0.297733,0.223583,0.993359,0.454071,0.32719],"total":[0.150532,3.114965],"wall":[0.908914,20.051496],"baseStartedAt":"2026-12-14T20:04:55.682+00:00","baseFinishedAt":"2026-12-14T20:04:56.591+00:00","sampleStartedAt":"2026-12-14T20:04:35.629+00:00","sampleFinishedAt":"2026-12-14T20:04:55.681+00:00"},{"base":[0.023369,0.023331,0.019929,0.016175,0.018972,0.017881,0.028594],"sample":[0.318191,0.534627,0.299154,0.229791,1.026821,0.469372,0.340147],"total":[0.148251,3.218103],"wall":[0.911118,19.862821],"baseStartedAt":"2026-12-14T20:04:56.593+00:00","baseFinishedAt":"2026-12-14T20:04:57.504+00:00","sampleStartedAt":"2026-12-14T20:04:57.506+00:00","sampleFinishedAt":"2026-12-14T20:05:17.368+00:00"}],"approvedAt":"2026-12-14T20:05:21.778+00:00"}
+  ]
+}
+</script>
+<script>
+const testsV1 = ["arithmetic loop", "function calls", "table create/insert", "table iteration", "string concat", "closure creation", "metatable index"];
+const testsV2 = ["arithmetic", "function calls", "table create", "table iteration", "string concat", "closure", "metatable"];
+const resultsV1 = [
+    ["Buluark V2.1", "buluark", "https://dsc.gg/obfuscation", 1.813, [0.041, 0.280, 0.349, 0.763, 0.054, 0.303, 0.023]],
+    ["Wynfuscate", "wynfuscate", "https://wynfuscate.com", 5.734, [0.066, 0.584, 0.481, 2.890, 0.250, 1.395, 0.065]],
+    ["Lightray", "lightray", "https://discord.gg/J7MTtqrEw2", 1.912, [0.074, 0.085, 0.427, 0.882, 0.222, 0.182, 0.037]],
+    ["IronBrew 1", "ironbrew1", "https://ironbrew1.com", 1.678, [0.016, 0.026, 0.180, 1.061, 0.304, 0.075, 0.013]],
+    ["Lucine Unreleased", "lucine", "https://discord.gg/rYxC3wAk", 1.287, [0.052, 0.135, 0.146, 0.646, 0.196, 0.083, 0.026]],
+    ["Goofyscator V5", "goofy", "https://goofyscator.lua.cz", 0.427, [0.001, 0.005, 0.019, 0.081, 0.308, 0.009, 0.001]],
+    ["Goofyscator V7.1 BETA", "goofy", "https://goofyscator.lua.cz", 0.677, [0.001, 0.005, 0.020, 0.087, 0.340, 0.010, 0.212]],
+    ["LPS V2", "LPS", "", 0.003, [0.0005, 0.0004, 0.0004, 0.0005, 0.0004, 0.0005, 0.0003]],
+    ["Luaq", "luaq", "https://obfuscator.cfd/", 0.931, [0.025, 0.015, 0.067, 0.301, 0.297, 0.213, 0.010]],
+    ["Luraph V15", "lph", "https://lura.ph", 3.576, [0.116, 0.511, 0.278, 1.733, 0.290, 0.593, 0.052]],
+    ["25ms", "25ms", "https://discord.gg/mNdpUKwAhv", 0.011, [0.001, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001]],
+    ["Keyforge", "keyforge", "https://www.keyforge.win/obfuscator", 4.891, [0.061, 1.163, 0.750, 1.762, 0.287, 0.478, 0.389]],
+    ["AM Fuscator", "amfuscator", "https://discord.gg/REHcV8Ca9v", 1.945, [0.033, 0.259, 0.346, 0.789, 0.275, 0.220, 0.020]],
+    ["Moonveil 2.1.1 CAT VM", "moonveil", "https://moonveil.cc", 7.061, [0.163, 0.304, 0.954, 4.371, 0.308, 0.859, 0.100]]
+];
+const rankingData = JSON.parse(document.getElementById("ranking-data").textContent);
+const median = xs => { const a = [...xs].sort((a,b)=>a-b); return a.length % 2 ? a[(a.length-1)/2] : (a[a.length/2-1]+a[a.length/2])/2; };
+const positive = x => Number.isFinite(x) && x > 0;
+const timeArray = a => Array.isArray(a) && a.length === 7 && a.every(x=>Number.isFinite(x)&&x>=0);
+const pairArray = a => Array.isArray(a) && a.length===2 && a.every(positive);
+const resultsV2 = rankingData.runtimeSha256 ? rankingData.results.filter(r=>Array.isArray(r.runs)&&r.runs.length===3&&r.runs.every(p=>timeArray(p.base)&&timeArray(p.sample)&&pairArray(p.total)&&pairArray(p.wall))).map(r=>({ ...r,
+    total:median(r.runs.map(p=>p.total[1])), wall:median(r.runs.map(p=>p.wall[1])),
+    baseline:median(r.runs.map(p=>p.total[0])), baselineWall:median(r.runs.map(p=>p.wall[0])),
+    slowdown:median(r.runs.map(p=>p.total[1]/p.total[0])),
+    times:testsV2.map((_,i)=>median(r.runs.map(p=>p.sample[i]))), baseTimes:testsV2.map((_,i)=>median(r.runs.map(p=>p.base[i])))
+})) : [];
+function textCell(row, value, cls) { const td = row.insertCell(); td.textContent = value; if (cls) td.className = cls; return td; }
+function labelCell(row, name, logo, link) {
+    const td = row.insertCell();
+    if (typeof logo === "string" && /^[A-Za-z0-9_-]+$/.test(logo)) { const img = document.createElement("img"); img.className = "logo"; img.alt = ""; img.onerror = () => { const s = document.createElement("span"); s.className = "logo"; s.textContent = name[0]; img.replaceWith(s); }; img.src = "resources/" + encodeURIComponent(logo) + ".png"; td.append(img); } else if (logo !== undefined) { const span = document.createElement("span"); span.className = "logo"; span.textContent = name[0]; td.append(span); }
+    const b = document.createElement("b");
+    if (link && /^https?:\/\//i.test(link)) { const a = document.createElement("a"); a.href = link; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = name; b.append(a); } else b.textContent = name;
+    td.append(b); return td;
+}
+function addDetails(body, row, name, cols, entries) {
+    const button = document.createElement("button"); button.type = "button"; button.textContent = "+"; button.setAttribute("aria-label", "Details for " + name); button.setAttribute("aria-expanded", "false"); row.insertCell().append(button);
+    const detail = body.insertRow(); detail.className = "details"; const cell = detail.insertCell(); cell.colSpan = cols; const t = document.createElement("table"); cell.append(t);
+    for (const [k,v] of entries) { const r = t.insertRow(); textCell(r,k); textCell(r,v); }
+    button.onclick = () => { const open = detail.classList.toggle("open"); button.textContent = open ? "-" : "+"; button.setAttribute("aria-expanded", String(open)); };
+}
+function dateLabel(value) {
+    if (!value) return "—";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "—" : date.toISOString().slice(0, 19).replace("T", " ") + " UTC";
+}
+function timeLabel(value, digits = 3) { return Number.isFinite(value) ? value.toFixed(digits) + "s" : "—"; }
+const bodyV1 = document.getElementById("ranking-v1");
+const maxV1 = Math.max(...resultsV1.map(r => r[3]));
+resultsV1.sort((a,b) => a[3] - b[3]).forEach(([name,logo,link,total,times],i) => {
+    const row = bodyV1.insertRow(); textCell(row, i+1); labelCell(row,name,logo,link);
+    const td = textCell(row,timeLabel(total),"num"); const bar = document.createElement("div"); bar.className = "bar"; bar.style.width = total/maxV1*100 + "%"; td.append(bar);
+    addDetails(bodyV1,row,name,4,testsV1.map((t,n) => [t,timeLabel(times[n],6)]));
+});
+const bodyV2 = document.getElementById("ranking-v2");
+const allBase = resultsV2.flatMap(r=>r.runs);
+const baselineV2 = allBase.length ? {total:median(allBase.map(p=>p.total[0])), wall:median(allBase.map(p=>p.wall[0])), times:testsV2.map((_,i)=>median(allBase.map(p=>p.base[i])))} : {total:null,wall:null,times:null};
+const base = bodyV2.insertRow(); base.className = "baseline"; textCell(base,"Ref."); labelCell(base,"Unobfuscated (original)"); textCell(base,timeLabel(baselineV2.total),"num"); textCell(base,"1.00×","num"); textCell(base,timeLabel(baselineV2.wall),"num"); textCell(base,"—");
+addDetails(bodyV2,base,"Unobfuscated",7,[["Status",allBase.length ? "Median of original runs" : "Not measured"],["Luau binary SHA-256",rankingData.runtimeSha256 ?? "Not recorded"],["Benchmark SHA-256",rankingData.sourceSha256],...testsV2.map((t,i)=>[t,timeLabel(baselineV2.times?.[i],6)])]);
+resultsV2.sort((a,b)=>a.slowdown-b.slowdown || a.total-b.total).forEach((r,i)=>{
+    const row=bodyV2.insertRow(); textCell(row,i+1); labelCell(row,r.name,r.logo,r.link); textCell(row,timeLabel(r.total),"num"); textCell(row,r.slowdown.toFixed(2)+"×","num"); textCell(row,timeLabel(r.wall),"num"); textCell(row,r.testFinishedAt ? dateLabel(r.testFinishedAt) : r.date || "—");
+    addDetails(bodyV2,row,r.name,7,[
+        ["Target",r.target || "Luau"], ["Version",r.version || "—"], ["Preset",r.preset],
+        ["Received",dateLabel(r.receivedAt)], ["Saved",dateLabel(r.archivedAt)],
+        ["Test started",dateLabel(r.testStartedAt)], ["Test finished",dateLabel(r.testFinishedAt)],
+        ["Approved",dateLabel(r.approvedAt)], ["File size",r.bytes.toLocaleString("en-US")+" bytes"],
+        ["Sample SHA-256",r.sha256], ["Luau SHA-256",rankingData.runtimeSha256],
+        ["Checksums","Matched (3 seeds)"], ["Original total",timeLabel(r.baseline,6)], ["Original wall time",timeLabel(r.baselineWall,6)],
+        ...testsV2.map((t,j)=>[t,timeLabel(r.times[j],6)+" / original "+timeLabel(r.baseTimes[j],6)]),
+        ...r.runs.flatMap((p,j)=>[
+            ["Run "+(j+1),timeLabel(p.total[1],6)+" / "+timeLabel(p.total[0],6)+" ("+(p.total[1]/p.total[0]).toFixed(3)+"×)"],
+            ["Original wall",timeLabel(p.wall[0],6)], ["Sample wall",timeLabel(p.wall[1],6)],
+            ["Original start",dateLabel(p.baseStartedAt)], ["Original end",dateLabel(p.baseFinishedAt)],
+            ["Sample start",dateLabel(p.sampleStartedAt)], ["Sample end",dateLabel(p.sampleFinishedAt)]
+        ])
+    ]);
+});
+if (!resultsV2.length) { const row=bodyV2.insertRow(); const td=textCell(row,"No results yet."); td.colSpan=7; }
+document.getElementById("baseline-note").textContent = allBase.length ? "The original row shows the median of all original runs. Each slowdown uses its own original runs." : "Original has not been measured with RC2 yet.";
+const themeBtn = document.getElementById("theme-btn");
+function setTheme(dark) { document.documentElement.classList.toggle("dark",dark); themeBtn.textContent = dark ? "Light mode" : "Dark mode"; }
+try { setTheme(localStorage.getItem("theme") === "dark"); } catch(e) {}
+themeBtn.onclick = () => { const dark = !document.documentElement.classList.contains("dark"); setTheme(dark); try { localStorage.setItem("theme",dark ? "dark" : "light"); } catch(e) {} };
+for (const btn of document.querySelectorAll("button.copy")) btn.onclick = async () => {
+    const code = document.getElementById(btn.dataset.code).textContent;
+    try { await navigator.clipboard.writeText(code); } catch(e) { const area = document.createElement("textarea"); area.value = code; document.body.append(area); area.select(); let ok = false; try { ok = document.execCommand("copy"); } catch(_) {} area.remove(); if (!ok) { btn.textContent = "Copy manually"; return; } }
+    btn.textContent = "Copied!"; setTimeout(()=>btn.textContent="Copy",2000);
+};
+for (const btn of document.querySelectorAll("button.download")) btn.onclick = () => { const blob = new Blob([document.getElementById(btn.dataset.code).textContent],{type:"text/plain;charset=utf-8"}); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = btn.dataset.file; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); };
+</script>
 </body>
-
 </html>

@@ -26,14 +26,42 @@ pre { background: var(--box); border: 2px inset var(--border); padding: 8px; max
 .note { border: 1px solid var(--border); background: var(--box); padding: 8px; }
 .table-wrap { overflow-x: auto; } .num { white-space: nowrap; font-variant-numeric: tabular-nums; } .sub { font-size: 11px; }
 .baseline { background: var(--box); } li { margin-bottom: 5px; }
+
+.site-header { max-width: 760px; margin: 12px auto 0; }
+.wordmark { position: relative; container-type: inline-size; }
+.wordmark svg { display: block; width: 100%; height: auto; overflow: visible; }
+.wordmark h1 { position: absolute; margin: 0; inset: 0; display: flex; align-items: center; justify-content: center; padding-top: 1%; color: #141ba7; font: italic 900 min(58px, 7.5cqw)/1 Arial, Helvetica, sans-serif; letter-spacing: -0.035em; white-space: nowrap; }
+:root.dark .wordmark h1 { color: #8caaff; }
+.site-nav { line-height: 1.8; }
+.site-nav span { display: inline-block; white-space: nowrap; }
 </style>
 </head>
 <body>
 <div class="page">
 <div style="text-align:right"><button id="theme-btn" type="button">Dark mode</button></div>
-<h1>Official Prometheus Benchmark</h1>
+<header class="site-header">
+  <div class="wordmark">
+    <svg viewBox="0 0 760 145" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="upper" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#b9a2ff" stop-opacity=".65"/>
+          <stop offset=".48" stop-color="#b0a7f9"/>
+          <stop offset="1" stop-color="#74aaff"/>
+        </linearGradient>
+        <linearGradient id="lower" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#b8a5f8" stop-opacity="0"/>
+          <stop offset=".5" stop-color="#b8a5f8" stop-opacity=".33"/>
+          <stop offset="1" stop-color="#93a9ef" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path d="M 153,44 C 235,7 377,-8 479,6 C 529,13 561,30 561,49 L 540,45 C 534,29 512,21 471,16 C 379,3 239,16 153,44 Z" fill="url(#upper)"/>
+      <path d="M 151,127 C 236,146 374,143 469,119 C 502,111 528,101 548,89 C 524,107 494,118 461,126 C 367,148 229,150 151,127 Z" fill="url(#lower)"/>
+    </svg>
+    <h1>Prometheus Benchmark</h1>
+  </div>
+</header>
 <p class="center">Luau obfuscator performance comparison<br>AMD Ryzen 5 9600X 6-Core Processor (3.90 GHz)</p>
-<p class="center"><a href="#v2">Prometheus-2</a> | <a href="#v1">Prometheus V1 (archive)</a> | <a href="#rules">Rules</a> | <a href="#submit">Submit</a></p>
+<p class="center site-nav"><span>[ <a href="#v2">Prometheus-2</a> ]</span> <span>[ <a href="#v1">Prometheus V1 (archive)</a> ]</span> <span>[ <a href="#rules">Rules</a> ]</span> <span>[ <a href="#submit">Submit</a> ]</span></p>
 <hr>
 <h2 id="v2">Prometheus-2 (2.0.0-rc3)</h2>
 <p>Luau benchmark with seven tests and five timed rounds per test.</p>
@@ -628,10 +656,21 @@ resultsV1.sort((a,b) => a[3] - b[3]).forEach(([name,logo,link,total,times],i) =>
 const bodyV2 = document.getElementById("ranking-v2");
 const allBase = resultsV2.flatMap(r=>r.runs);
 const baselineV2 = allBase.length ? {total:median(allBase.map(p=>p.total[0])), wall:median(allBase.map(p=>p.wall[0])), times:testsV2.map((_,i)=>median(allBase.map(p=>p.base[i])))} : {total:null,wall:null,times:null};
-const base = bodyV2.insertRow(); base.className = "baseline"; textCell(base,"Ref."); labelCell(base,"Unobfuscated (original)"); textCell(base,timeLabel(baselineV2.total),"num"); textCell(base,"1.00×","num"); textCell(base,timeLabel(baselineV2.wall),"num"); textCell(base,"—");
+const maxV2 = Math.max(0, baselineV2.total ?? 0, ...resultsV2.map(r=>r.total));
+function totalCellV2(row, total) {
+    const td = textCell(row,timeLabel(total),"num");
+    if (Number.isFinite(total) && maxV2 > 0) {
+        const bar = document.createElement("div");
+        bar.className = "bar";
+        bar.style.width = total/maxV2*100 + "%";
+        td.append(bar);
+    }
+    return td;
+}
+const base = bodyV2.insertRow(); base.className = "baseline"; textCell(base,"Ref."); labelCell(base,"Unobfuscated (original)"); totalCellV2(base,baselineV2.total); textCell(base,"1.00×","num"); textCell(base,timeLabel(baselineV2.wall),"num"); textCell(base,"—");
 addDetails(bodyV2,base,"Unobfuscated",7,[["Status",allBase.length ? "Median of original runs" : "Not measured"],["Luau binary SHA-256",rankingData.runtimeSha256 ?? "Not recorded"],["Benchmark SHA-256",rankingData.sourceSha256],...testsV2.map((t,i)=>[t,timeLabel(baselineV2.times?.[i],6)])]);
 resultsV2.sort((a,b)=>a.slowdown-b.slowdown || a.total-b.total).forEach((r,i)=>{
-    const row=bodyV2.insertRow(); textCell(row,i+1); labelCell(row,r.name,r.logo,r.link); textCell(row,timeLabel(r.total),"num"); textCell(row,r.slowdown.toFixed(2)+"×","num"); textCell(row,timeLabel(r.wall),"num"); textCell(row,r.testFinishedAt ? dateLabel(r.testFinishedAt) : r.date || "—");
+    const row=bodyV2.insertRow(); textCell(row,i+1); labelCell(row,r.name,r.logo,r.link); totalCellV2(row,r.total); textCell(row,r.slowdown.toFixed(2)+"×","num"); textCell(row,timeLabel(r.wall),"num"); textCell(row,r.testFinishedAt ? dateLabel(r.testFinishedAt) : r.date || "—");
     addDetails(bodyV2,row,r.name,7,[
         ["Target",r.target || "Luau"], ["Version",r.version || "—"], ["Preset",r.preset],
         ["Received",dateLabel(r.receivedAt)], ["Saved",dateLabel(r.archivedAt)],
